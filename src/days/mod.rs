@@ -1,8 +1,10 @@
 pub mod day01;
+pub mod day02;
 
 pub fn run(day: u8, input: &str) {
     match day {
         1 => day01::run(input),
-        _ => eprintln!("Day {day:02} not implemented"),
+        2 => day02::run(input),
+        _ => eprintln!("Day {day:03} not implemented"),
     }
 }
