@@ -1,6 +1,4 @@
-use std::collections::HashMap;
-
-
+const LETTERS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
 
 pub fn run(input: &str) {
     println!("Day 02 Part 1: {}", part1(input));
@@ -33,27 +31,32 @@ pub fn part1(_input: &str) -> i64 {
     dist
 }
 
-fn create_map() -> HashMap<char, (u8, [(u8, char); 5])> {
-    let mut hm: HashMap<char, (u8, [(u8, char); 5])> = HashMap::new();
-
-    hm
-}
-
-pub fn part2(_input: &str) -> i64 {
-    let program: Vec<char> = _input.chars().collect();
-    let mut hm: HashMap<char, (u8, [u8; 6])> = HashMap::new();
-    let ltrs: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
-    let mut scores: [u8; 6] = [6, 1, 2, 3, 4, 5]; 
-    for (i, ltr) in ltrs.iter().enumerate() {
-        let score = scores[i];
-        let scs = scores.clone();
-
-        hm.insert(*ltr, (0, scs));
-        
+pub fn part2(input: &str) -> i64 {
+    let mut counts = [0i64; 6];
+    for c in input.chars() {
+        if let Some(i) = LETTERS.iter().position(|&l| l == c) {
+            counts[i] += 1;
+        }
     }
-    // 
-    
-    0
+
+    let mut cur = 0;
+    let mut dist = 0;
+    while counts.iter().any(|&n| n > 0) {
+        for off in [0, 5, 4, 3, 2, 1] {
+            let t = (cur + off) % 6;
+            if counts[t] > 0 {
+                dist += if off == 0 {
+                    6
+                } else {
+                    off as i64
+                } + 6 * (counts[t] - 1);
+                counts[t] = 0;
+                cur = t;
+                break;
+            }
+        }
+    }
+    dist
 }
 
 #[cfg(test)]
@@ -72,6 +75,7 @@ use super::*;
 
     #[test]
     fn test_part2() {
-        // assert_eq!(part2(&data), 193050);
+        let d = input::read_example(2);
+        assert_eq!(part2(&d), 33);
     }
 }
